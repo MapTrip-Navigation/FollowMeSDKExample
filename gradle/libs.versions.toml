@@ -1,0 +1,30 @@
+[versions]
+activityKtx = "1.13.0"
+appcompat = "1.8.0"
+constraintlayout = "2.2.2"
+coreKtx = "1.19.1"
+espressoCore = "3.7.0"
+fragmentKtx = "1.9.1"
+gradle = "9.4.0"
+junit = "4.13.2"
+junitVersion = "1.3.0"
+kotlinGradlePlugin = "2.4.21"
+lifecycle = "2.11.1"
+maptripSdk = "9.10.12"
+material = "1.14.0"
+
+[libraries]
+androidx-activity-ktx = { group = "androidx.activity", name = "activity-ktx", version.ref = "activityKtx" }
+androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
+androidx-constraintlayout = { group = "androidx.constraintlayout", name = "constraintlayout", version.ref = "constraintlayout" }
+androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
+androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espressoCore" }
+androidx-fragment-ktx = { group = "androidx.fragment", name = "fragment-ktx", version.ref = "fragmentKtx" }
+androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }
+androidx-lifecycle-livedata-ktx = { group = "androidx.lifecycle", name = "lifecycle-livedata-ktx", version.ref = "lifecycle" }
+androidx-lifecycle-viewmodel-ktx = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-ktx", version.ref = "lifecycle" }
+gradle = { group = "com.android.tools.build", name = "gradle", version.ref = "gradle" }
+junit = { group = "junit", name = "junit", version.ref = "junit" }
+kotlin-gradle-plugin = { group = "org.jetbrains.kotlin", name = "kotlin-gradle-plugin", version.ref = "kotlinGradlePlugin" }
+maptrip-sdk = { group = "de.infoware", name = "maptrip-sdk", version.ref = "maptripSdk" }
+material = { group = "com.google.android.material", name = "material", version.ref = "material" }

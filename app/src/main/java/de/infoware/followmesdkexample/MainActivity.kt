@@ -3,13 +3,17 @@ package de.infoware.followmesdkexample
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.appcompat.app.AppCompatActivity
+import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.util.Log
 import android.widget.Toast
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.Observer
 import de.infoware.android.api.*
@@ -47,14 +51,21 @@ class MainActivity : AppCompatActivity(), ApiLicenseListener, ApiInitListener {
     // LiveData to wait for all necessary permissions to be granted
     private val permissionsGranted = MutableLiveData<Boolean>()
 
-    private var ONLINE_ONLY = true // App only uses online maps and navigation
+    private var ONLINE_ONLY = false // App only uses online maps and navigation
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
 
         this.supportActionBar?.hide()
 
         setContentView(R.layout.main_activity)
+
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+            insets
+        }
 
         val viewModelByModels: MainActivityViewModel by viewModels()
         viewModel = viewModelByModels
@@ -78,39 +89,50 @@ class MainActivity : AppCompatActivity(), ApiLicenseListener, ApiInitListener {
         //super.onBackPressed()
     }
 
+    private val requestPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { results: Map<String, Boolean> ->
+        val required = getRequiredPermissions()
+        val allPermissionsGranted = required.all { permission ->
+            results[permission] == true || ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED
+        }
+
+        if (allPermissionsGranted) {
+            this.permissionsGranted.postValue(true)
+        } else {
+            Toast.makeText(this, "Required permissions not granted.", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun getRequiredPermissions(): Array<String> {
+        val permissions = mutableListOf(
+            Manifest.permission.ACCESS_FINE_LOCATION,
+            Manifest.permission.ACCESS_COARSE_LOCATION
+        )
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            permissions.add(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+        }
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+            permissions.add(Manifest.permission.READ_PHONE_STATE)
+        }
+        return permissions.toTypedArray()
+    }
+
     /**
      *  Method to check all Permissions, and requests them if needed
      *  Uses the permissionsGranted LiveData to send either true or false to continue with the App
      *  If one of the requested permissions is denied, the app will not continue
      */
     private fun checkPermissions() {
-        val requestPermissionLauncher = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { results: Map<String, Boolean> ->
-            var allPermissionsGranted = true
-            results.forEach{
-                if(!it.value) allPermissionsGranted = false
-            }
-
-            if (allPermissionsGranted) {
-                this.permissionsGranted.postValue(allPermissionsGranted)
-            }
+        val required = getRequiredPermissions()
+        val allGranted = required.all { permission ->
+            ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED
         }
 
-        when {
-            ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED &&
-                    ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED &&
-                    ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED &&
-                    ContextCompat.checkSelfPermission(this, Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED-> {
-
-                this.permissionsGranted.postValue(true)
-            }
-            else -> {
-                requestPermissionLauncher.launch(arrayOf(
-                    Manifest.permission.ACCESS_FINE_LOCATION,
-                    Manifest.permission.ACCESS_COARSE_LOCATION,
-                    Manifest.permission.WRITE_EXTERNAL_STORAGE,
-                    Manifest.permission.READ_PHONE_STATE)
-                )
-            }
+        if (allGranted) {
+            this.permissionsGranted.postValue(true)
+        } else {
+            requestPermissionLauncher.launch(required)
         }
     }
 
@@ -152,6 +174,10 @@ class MainActivity : AppCompatActivity(), ApiLicenseListener, ApiInitListener {
      *  Initialises the SDK and sets the necessary Paths
      */
     private fun initSDK() {
+
+        Logging.configureLogCategory("APIINIT", 100)
+        Logging.configureLogCategory("LICENCE", 100)
+        Logging.enableDebugLogging()
 
         /**
          *  Sets the ComputationSites for
@@ -305,7 +331,7 @@ class MainActivity : AppCompatActivity(), ApiLicenseListener, ApiInitListener {
      *  @param error ApiError
      */
     override fun onApiLicenseError(error: ApiError?) {
-        Log.e(TAG, "onApiLicenseError $error Licence.getLastError ${Licence.getLastError()}")
+        Log.e(TAG, "onApiLicenseError $error Licence.getLastError ${Licence.getError()}")
     }
 
     /**

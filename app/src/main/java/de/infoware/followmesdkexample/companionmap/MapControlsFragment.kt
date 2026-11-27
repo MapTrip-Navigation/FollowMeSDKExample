@@ -58,7 +58,7 @@ class MapControlsFragment : Fragment() {
         // Observer for the crossingInfoReceived Callback: Pictogram filename
         // Sets the ImageResource for the next crossing
         val crossingPictoFile = Observer<String> { pictoFile ->
-            val drawableId = resources.getIdentifier(pictoFile.toLowerCase(Locale.ROOT) + "_black", "drawable", context?.packageName)
+            val drawableId = resources.getIdentifier(pictoFile.lowercase(Locale.ROOT) + "_black", "drawable", context?.packageName)
             binding.ivPictogram.setImageResource(drawableId)
         }
 

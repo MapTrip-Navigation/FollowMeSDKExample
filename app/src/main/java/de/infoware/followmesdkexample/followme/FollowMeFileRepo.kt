@@ -6,7 +6,7 @@ import de.infoware.followmesdkexample.followme.data.FollowMeTour
 import java.io.File
 
 /**
- *  Singleton class to read all available files in the /user/routes/ directory
+ *  Singleton class to read all available files in the /user/followMeRoutes/ directory
  *
  */
 object FollowMeFileRepo {
@@ -16,7 +16,7 @@ object FollowMeFileRepo {
     const val local = "Local"
     const val server = "Server"
 
-    private val routeFolder = server
+    private val routeFolder = local
 
     // List of FollowMeTour files
     private var loadedFiles = mutableListOf<FollowMeTour>()
